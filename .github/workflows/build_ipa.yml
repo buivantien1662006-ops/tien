@@ -1,0 +1,69 @@
+name: Build HTML2Video iOS IPA & TIPA
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack source bundle if uploaded as archive or base64
+        run: |
+          if [ -f bundle.b64 ]; then
+            tr -d '\r\n ' < bundle.b64 | base64 --decode > html2video_sources.zip
+            rm -f bundle.b64
+          fi
+          if [ -f html2video_sources.zip ]; then
+            unzip -oq html2video_sources.zip
+            rm -f html2video_sources.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet || (git commit -m "Populate HTML2Video iOS source tree" && (git push || true))
+          fi
+
+      - name: Install ldid
+        run: brew install ldid || true
+
+      - name: Normalize line endings & compile IPA + TIPA
+        run: |
+          sed -i '' 's/\r$//' scripts/build_ipa_macos.sh scripts/gen_icon.swift ios_resources/*.plist
+          chmod +x scripts/build_ipa_macos.sh
+          bash scripts/build_ipa_macos.sh
+
+      - name: Verify arm64 Mach-O & IPA archive structure
+        run: |
+          file build_ios/ipa_stage/Payload/HTML2Video.app/HTML2Video
+          otool -L build_ios/ipa_stage/Payload/HTML2Video.app/HTML2Video
+          unzip -l dist/HTML2Video.ipa
+          ls -lh dist/
+
+      - name: Upload HTML2Video IPA & TIPA Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: HTML2Video-iOS-Package
+          path: |
+            dist/HTML2Video.ipa
+            dist/HTML2Video.tipa
+          if-no-files-found: error
+
+      - name: Publish GitHub Release with direct IPA download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/HTML2Video.ipa dist/HTML2Video.tipa --clobber
+          else
+            gh release create "${TAG}" dist/HTML2Video.ipa dist/HTML2Video.tipa \
+              --title "HTML2Video v1.0.0 — Chuyển đổi HTML sang Video MP4 (iOS IPA & TrollStore TIPA)" \
+              --notes "Bản cài đặt ứng dụng iOS chuyển đổi file/code HTML, CSS, JS, Canvas sang Video MP4 trực tiếp trên iPhone & iPad. Tải **HTML2Video.ipa** cho ESign / Feather / Sideloadly / AltStore / Scarlet hoặc **HTML2Video.tipa** cho TrollStore."
+          fi
