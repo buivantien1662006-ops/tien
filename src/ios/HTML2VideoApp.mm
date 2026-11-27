@@ -816,7 +816,7 @@
 
     NSFileManager *fm = [NSFileManager defaultManager];
     NSArray<NSURL *> *files = [fm contentsOfDirectoryAtURL:[self exportsFolderURL]
-                                includingPropertiesForKeys:@[NSCreationDateKey, NSFileSizeKey]
+                                includingPropertiesForKeys:@[NSURLCreationDateKey, NSURLFileSizeKey]
                                                    options:NSDirectoryEnumerationSkipsHiddenFiles
                                                      error:nil];
     NSMutableArray<NSURL *> *mp4s = [NSMutableArray array];
@@ -826,8 +826,8 @@
         }
     }
     [mp4s sortUsingComparator:^NSComparisonResult(NSURL *a, NSURL *b) {
-        NSDate *da = nil; [a getResourceValue:&da forKey:NSCreationDateKey error:nil];
-        NSDate *db = nil; [b getResourceValue:&db forKey:NSCreationDateKey error:nil];
+        NSDate *da = nil; [a getResourceValue:&da forKey:NSURLCreationDateKey error:nil];
+        NSDate *db = nil; [b getResourceValue:&db forKey:NSURLCreationDateKey error:nil];
         return [db ?: [NSDate distantPast] compare:da ?: [NSDate distantPast]];
     }];
 
@@ -844,7 +844,7 @@
     for (NSUInteger i = 0; i < limit; ++i) {
         NSURL *fileURL = mp4s[i];
         NSNumber *fsize = nil;
-        [fileURL getResourceValue:&fsize forKey:NSFileSizeKey error:nil];
+        [fileURL getResourceValue:&fsize forKey:NSURLFileSizeKey error:nil];
         const double mb = fsize.doubleValue / (1024.0 * 1024.0);
 
         UIView *itemRow = [[UIView alloc] init];
