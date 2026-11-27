@@ -583,9 +583,9 @@
     if (self.exporter.isExporting) return;
     HtmlCodeEditorController *editor = [[HtmlCodeEditorController alloc] init];
     editor.initialCode = self.lastEditedHtml;
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     editor.onApplyCode = ^(NSString *updatedCode) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         strongSelf.lastEditedHtml = updatedCode;
         [strongSelf.exporter loadRawHtmlString:updatedCode title:@"Mã HTML tự soạn"];
@@ -615,7 +615,7 @@
         tf.autocorrectionType = UITextAutocorrectionTypeNo;
     }];
     [ac addAction:[UIAlertAction actionWithTitle:@"Hủy" style:UIAlertActionStyleCancel handler:nil]];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [ac addAction:[UIAlertAction actionWithTitle:@"Tải trang" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *act) {
         NSString *raw = [ac.textFields.firstObject.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         if (raw.length == 0) return;
@@ -641,12 +641,12 @@
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
     int count = 0;
     const auto *items = rebase::html2video::getBuiltInTemplates(count);
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
 
     for (int i = 0; i < count; ++i) {
         NSString *title = [NSString stringWithUTF8String:items[i].title];
         [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *a) {
-            __strong typeof(weakSelf) strongSelf = weakSelf;
+            __strong __typeof__(weakSelf) strongSelf = weakSelf;
             if (!strongSelf) return;
             const auto &tpl = items[i];
             NSString *html = [NSString stringWithUTF8String:tpl.htmlSource];
@@ -691,7 +691,7 @@
         tf.text = [NSString stringWithFormat:@"%.1f", self.config.durationSeconds];
     }];
     [ac addAction:[UIAlertAction actionWithTitle:@"Hủy" style:UIAlertActionStyleCancel handler:nil]];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [ac addAction:[UIAlertAction actionWithTitle:@"Xác nhận" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *a) {
         double v = [ac.textFields.firstObject.text doubleValue];
         if (!std::isfinite(v) || v < 1.0) v = 1.0;
@@ -717,18 +717,18 @@
     self.progressView.progress = 0.0f;
     self.statusLabel.text = @"Đang khởi tạo trang HTML và bộ nén H.264...";
 
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [self.exporter startExportWithConfig:self.config
                             outputFolder:[self exportsFolderURL]
                                 progress:^(int currentFrame, int totalFrames, double elapsedSeconds) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         const float pct = (totalFrames > 0) ? ((float)currentFrame / (float)totalFrames) : 0.0f;
         strongSelf.progressView.progress = pct;
         strongSelf.statusLabel.text = [NSString stringWithFormat:@"Đang kết xuất Frame %d/%d (%.0f%%) • %.1fs",
                                        currentFrame, totalFrames, pct * 100.0f, elapsedSeconds];
     } completion:^(BOOL success, NSURL * _Nullable outputVideoURL, NSString * _Nullable errorMessage) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         strongSelf.exportButton.enabled = YES;
         strongSelf.exportButton.alpha = 1.0;
@@ -757,7 +757,7 @@
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"Video MP4 Đã Sẵn Sàng"
                                                                    message:videoURL.lastPathComponent
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [sheet addAction:[UIAlertAction actionWithTitle:@"▶️ Xem thử ngay" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *a) {
         [weakSelf playVideoURL:videoURL];
     }]];

@@ -74,7 +74,7 @@ enum class SourceKind {
         stage.layer.borderWidth = 1.0;
         stage.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.12].CGColor;
 
-        __weak typeof(self) weakSelf = self;
+        __weak __typeof__(self) weakSelf = self;
         stage.onLayoutBlock = ^{
             [weakSelf layoutWebViewInStage];
         };
@@ -437,13 +437,13 @@ enum class SourceKind {
     const BOOL useDeterministic = (cfg.timingMode == rebase::html2video::TimingMode::DeterministicFrameStep);
     [self rebuildWebViewWithDeterministicClock:useDeterministic];
 
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     __block BOOL didTriggerReady = NO;
 
     self.pendingNavigationReadyBlock = ^(NSError * _Nullable navError) {
         if (didTriggerReady) return;
         didTriggerReady = YES;
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf || !strongSelf.exporting) return;
         if (navError) {
             [strongSelf finishWithSuccess:NO error:[NSString stringWithFormat:@"Lỗi tải nội dung HTML: %@", navError.localizedDescription]];
@@ -458,7 +458,7 @@ enum class SourceKind {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(15.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         if (didTriggerReady) return;
         didTriggerReady = YES;
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf || !strongSelf.exporting) return;
         strongSelf.pendingNavigationReadyBlock = nil;
         [strongSelf waitForFontsAndBeginCapture];
@@ -472,11 +472,11 @@ enum class SourceKind {
     }
 
     const double warmup = std::clamp(self.activeConfig.warmupDelaySeconds, 0.15, 3.0);
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [self.webView evaluateJavaScript:@"(document.fonts && document.fonts.ready) ? true : true"
                    completionHandler:^(__unused id result, __unused NSError *error) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(warmup * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            __strong typeof(weakSelf) strongSelf = weakSelf;
+            __strong __typeof__(weakSelf) strongSelf = weakSelf;
             if (!strongSelf || !strongSelf.exporting) return;
             strongSelf.exportStartWallTime = CFAbsoluteTimeGetCurrent();
             [strongSelf captureNextFrame];
@@ -508,7 +508,7 @@ enum class SourceKind {
     const BOOL applyScroll = (cfg.scrollMode != rebase::html2video::ScrollMode::FixedViewport);
     const double scrollRatio = [self computeScrollRatioForFrame:idx total:total mode:cfg.scrollMode];
 
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
 
     if (cfg.timingMode == rebase::html2video::TimingMode::DeterministicFrameStep) {
         const double targetMs = (static_cast<double>(idx) * 1000.0) / static_cast<double>(cfg.fps);
@@ -518,7 +518,7 @@ enum class SourceKind {
                             scrollRatio,
                             applyScroll ? @"true" : @"false"];
         [self.webView evaluateJavaScript:stepJS completionHandler:^(__unused id res, __unused NSError *err) {
-            __strong typeof(weakSelf) strongSelf = weakSelf;
+            __strong __typeof__(weakSelf) strongSelf = weakSelf;
             if (!strongSelf || !strongSelf.exporting) return;
             [strongSelf takeWebViewSnapshotAndAppendForFrame:idx];
         }];
@@ -529,7 +529,7 @@ enum class SourceKind {
         const double waitSec = targetSec - elapsedSec;
 
         auto proceedBlock = ^{
-            __strong typeof(weakSelf) strongSelf = weakSelf;
+            __strong __typeof__(weakSelf) strongSelf = weakSelf;
             if (!strongSelf || !strongSelf.exporting) return;
             if (applyScroll) {
                 NSString *scrollJS = [NSString stringWithFormat:@"%@(%.6f);",
@@ -567,9 +567,9 @@ enum class SourceKind {
     snapCfg.snapshotWidth = @(std::ceil(static_cast<double>(cfg.pixelWidth) / static_cast<double>(screenScale)));
     snapCfg.afterScreenUpdates = YES;
 
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [self.webView takeSnapshotWithConfiguration:snapCfg completionHandler:^(UIImage * _Nullable image, __unused NSError * _Nullable error) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf || !strongSelf.exporting) return;
 
         UIImage *finalImage = image;
@@ -605,7 +605,7 @@ enum class SourceKind {
             [self finishWithSuccess:NO error:@"Bộ ghi video bị nghẽn quá thời gian chờ."];
             return;
         }
-        __weak typeof(self) weakSelf = self;
+        __weak __typeof__(self) weakSelf = self;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
             [weakSelf appendSnapshotImage:image forFrameIndex:frameIdx retryCount:retryCount + 1];
         });
@@ -713,10 +713,10 @@ enum class SourceKind {
 
 - (void)finalizeVideoFile {
     [self.videoWriterInput markAsFinished];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [self.assetWriter finishWritingWithCompletionHandler:^{
         dispatch_async(dispatch_get_main_queue(), ^{
-            __strong typeof(weakSelf) strongSelf = weakSelf;
+            __strong __typeof__(weakSelf) strongSelf = weakSelf;
             if (!strongSelf) return;
             if (strongSelf.assetWriter.status == AVAssetWriterStatusCompleted) {
                 [strongSelf finishWithSuccess:YES error:nil];

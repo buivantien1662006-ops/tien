@@ -20,7 +20,7 @@ echo "[1/4] Generating iOS AppIcons..."
 swift "${ROOT_DIR}/scripts/gen_icon.swift" "${APP_IPA}"
 
 echo "[2/4] Compiling HTML2Video native arm64 binary..."
-${CXX_IOS} ${ARCH_FLAGS} -std=c++20 -fobjc-arc \
+${CXX_IOS} ${ARCH_FLAGS} -std=gnu++20 -fobjc-arc \
     -I"${ROOT_DIR}/src" \
     "${ROOT_DIR}/src/core/ZipUnpacker.cpp" \
     "${ROOT_DIR}/src/ios/HtmlVideoExporter.mm" \
